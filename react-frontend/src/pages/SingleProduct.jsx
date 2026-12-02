@@ -306,7 +306,7 @@ function SingleProdcut() {
   console.log(relatedProducts);
 
   return (
-    <div className="row gap-2 single-product-wrapper">
+    <div className="row g-4 single-product-wrapper">
       <nav aria-label="breadcrumb">
         <ol className="breadcrumb">
           <li className="breadcrumb-item">
@@ -318,41 +318,58 @@ function SingleProdcut() {
         </ol>
       </nav>
 
-      <div className="col-md-9 mb-4">
-        <div className="row  border shadow rounded mb-2">
-          <div className="col-md-1 product-image-list text-center">
-            <ul className="list-group mt-4">
-              {!product.images ? (
-                <li className="border list-group-item mb-2">
-                  <p>No images available</p>
-                </li>
-              ) : (
-                product.images.map((img) => (
-                  <li key={img.id} className="border list-group-item mb-2">
-                    <img
-                      src={`${API_URL}${img.thumbnail}`}
-                      width={50}
-                      onClick={() => setMainImage(img)}
-                      style={{ cursor: "pointer" }}
-                    />
-                  </li>
-                ))
-              )}
-            </ul>
-          </div>
-          <div className="col-md-4 border product-image mt-4 mb-4 text-center">
-            <ul className="list-group ">
-              <li className="list-group">
-                {mainImage === null ? (
-                  <img className="main-image" src={noProductImage} />
+      <div className="col-12 col-lg-9 pe-lg-4 mb-4">
+        <div className="row border shadow rounded mb-2">
+          <div className="col-md-5 product-gallery">
+            <div className="row g-2 align-items-center">
+              <div className="col-12 col-md-2 order-2 order-md-1 product-image-list">
+                <ul className="list-group mt-2 mt-md-4">
+                  {product.images?.length ? (
+                    product.images.map((img) => (
+                      <li
+                        key={img.id}
+                        className={`list-group-item p-1 ${
+                          mainImage?.id === img.id ? "active" : ""
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          className="product-thumbnail-button"
+                          onClick={() => setMainImage(img)}
+                          aria-label={`View ${product.name} image`}
+                        >
+                          <img
+                            src={`${API_URL}${img.thumbnail}`}
+                            alt=""
+                            width={56}
+                            height={56}
+                          />
+                        </button>
+                      </li>
+                    ))
+                  ) : (
+                    <li className="list-group-item text-muted small">
+                      No additional images
+                    </li>
+                  )}
+                </ul>
+              </div>
+              <div className="col-12 col-md-10 order-1 order-md-2 product-image mt-3 mt-md-4 mb-2 mb-md-4 text-center">
+                {mainImage?.image ? (
+                  <img
+                    className="main-image"
+                    src={`${API_URL}${mainImage.image}`}
+                    alt={product.name}
+                  />
                 ) : (
                   <img
                     className="main-image"
-                    src={`${API_URL}${mainImage && mainImage.image}`}
+                    src={noProductImage}
+                    alt={product.name || "Product unavailable"}
                   />
                 )}
-              </li>
-            </ul>
+              </div>
+            </div>
           </div>
           <div className="col-md-7 mt-4">
             <p className="h3">{product.name && product.name}</p>
@@ -467,7 +484,11 @@ function SingleProdcut() {
         </div>
       </div>
 
-      <Cart cartItems={cartItems} handleRemoveCartItem={handleRemoveCartItem} />
+      <Cart
+        cartItems={cartItems}
+        handleRemoveCartItem={handleRemoveCartItem}
+        className="col-12 col-lg-3"
+      />
     </div>
   );
 }

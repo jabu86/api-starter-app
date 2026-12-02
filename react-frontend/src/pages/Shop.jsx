@@ -9,20 +9,27 @@ import BrandList from "../componentes/customer/BrandList.jsx";
 import { API_URL } from "../services/api";
 import { useCart } from "../context/CartContext";
 
+const EMPTY_FILTERS = {
+  search: "",
+  size: "",
+  sort: "",
+  category: "",
+  subCategoryId: "",
+  brand: "",
+};
+
 function Shop() {
   const { addToCart, cartItems, setCartItems } = useCart();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [brands, setBrands] = useState([]);
-  const [isLoading , setIsLoading] =useState(true);
+  const [isLoading, setIsLoading] = useState(true);
 
   const initialFilters = {
-    search: "",
-    size: "",
+    ...EMPTY_FILTERS,
     sort: searchParams.get("sort") || "",
     category: searchParams.get("category") || "",
-    subCategoryId: "",
     brand: searchParams.get("brand") || "",
   };
   const [filters, setFilters] = useState(initialFilters);
@@ -78,6 +85,15 @@ function Shop() {
     setFilters(nextFilters);
     getProducts(1, nextFilters);
   };
+
+  const resetFilters = () => {
+    setFilters(EMPTY_FILTERS);
+    setSearchParams({}, { replace: true });
+    getProducts(1, EMPTY_FILTERS);
+  };
+
+  const hasActiveFilters = Object.values(filters).some(Boolean);
+
   const getCategory = async () => {
     try {
       const res = await fetch(`${API_URL}/api/categories`, {
@@ -122,21 +138,15 @@ function Shop() {
   };
 
   const filterProducts = (e) => {
-    // const selectedSize = e.target.value;
-    // setFilters((prevFilters) => ({ ...prevFilters, size: selectedSize }));
-    // getProducts(1, { ...filters, size: selectedSize });
     updateFilters({ size: e.target.value });
   };
 
   const sortProducts = (e) => {
-    const selectedSort = e.target.value;
-    // setSort(selectedSort);
-    updateFilters({ sort: selectedSort });
+    updateFilters({ sort: e.target.value });
   };
 
   useEffect(() => {
     document.title = `Bhala| Shop`;
-    // updateFilters(1, filters);
     getProducts(1, initialFilters);
     getCategory();
     getBrands();
@@ -161,7 +171,7 @@ function Shop() {
   return (
     <Fragment>
       <div className="row">
-        <div className="col-md-4">
+        <div className="col-md-6">
           <GlobalSearchBar
             search={filters.search}
             setSearch={(value) =>
@@ -170,13 +180,6 @@ function Shop() {
             handleSearch={handleSearch}
           />
         </div>
-        <Filter
-          count={products.length}
-          size={filters.size}
-          sort={filters.sort}
-          filterProducts={filterProducts}
-          sortProducts={sortProducts}
-        />
       </div>
       <hr />
       <div className="row">
@@ -203,6 +206,14 @@ function Shop() {
             categories={categories}
             searchByCategory={searchByCategory}
             searchBySubCategory={searchBySubCategory}
+          />
+          <Filter
+            size={filters.size}
+            sort={filters.sort}
+            filterProducts={filterProducts}
+            sortProducts={sortProducts}
+            onReset={resetFilters}
+            hasActiveFilters={hasActiveFilters}
           />
           <BrandList brands={brands} searchByBrand={searchByBrand} />
         </div>

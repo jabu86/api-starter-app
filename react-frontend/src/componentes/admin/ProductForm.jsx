@@ -168,13 +168,13 @@ useEffect(() => {
                   {errors.name && (<div className="text-danger">{errors.name[0]}</div>)}
             </div>
             <div className="form-group mb-2">
-                <label htmlFor="brand"><strong>Brand</strong></label>
+                <label htmlFor="brand"><strong>Brand (optional)</strong></label>
                 <select
                     className={`form-control ${errors.brand_id ? "is-invalid" : ""}`}
                     name="brand" value={form.brand}
                     onChange={handleChange}
                 >
-                    <option value="" disabled>Select Brand</option>
+                    <option value="">No brand</option>
                     {brands && brands.map(brand => (
                         <option key={brand.id} value={brand.id}>{brand.name}</option>
                     ))}

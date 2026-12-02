@@ -27,7 +27,7 @@ export default function ProductList({
           <tr key={product.id}>
             <td>{product.name}</td>
             <td>{product.category.name}</td>
-            <td>{product.brand.name}</td>
+            <td>{product.brand?.name || "No brand"}</td>
             <td>{product.price}</td>
             <td>{product.quantity}</td>
             <td>{product.images.length}</td>
