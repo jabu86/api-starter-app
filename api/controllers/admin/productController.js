@@ -214,7 +214,7 @@ exports.create = async (req, res) => {
       {
         name: name,
         category_id: category_id,
-        brand_id: brand_id,
+        brand_id: brand_id || null,
         description: description,
         price: price,
         quantity: quantity,
@@ -348,7 +348,7 @@ exports.update = async (req, res) => {
     });
     product.name = name;
     product.category_id = category_id;
-    product.brand_id = brand_id;
+    product.brand_id = brand_id || null;
     product.description = description;
     product.price = price;
     product.quantity = quantity;
@@ -570,54 +570,69 @@ exports.delete = async (req, res) => {
 };
 
 exports.deleteImage = async (req, res) => {
-  const t = await sequelize.transaction();
+  let t;
   try {
-    const image = await product_images.findByPk(req.params.id);
-    // return  console.log(image);
+    t = await sequelize.transaction();
+    const image = await product_images.findByPk(req.params.id, {
+      transaction: t,
+    });
 
     if (!image) {
+      await t.rollback();
       return res.status(404).json({
         message: "Image not found",
         success: false,
       });
     }
-    if (image.image) {
-      const filePath = path.join(
-        __dirname,
-        __dirname,
-        "..", // 👈 IMPORTANT (go up from controller folder)
-        "public",
-        "images",
-        "products",
-        path.basename(image.image),
-      );
-      try {
-        const exists = await fs.exists(filePath);
-        if (exists) {
-          await fs.remove(filePath);
-        }
-        // else {
-        //   await image.destroy();
-        //   return res.status(404).json({
-        //     message: "File not found, skipping",
-        //     filePath,
-        //   });
-        // }
-      } catch (err) {
-        console.error(err);
-        return res.status(500).json({
-          message: "Error deleting image:",
-          err,
-        });
+
+    const productsDirectory = path.resolve(
+      __dirname,
+      "..",
+      "..",
+      "public",
+      "images",
+      "products",
+    );
+    const removeProductFile = async (storedPath) => {
+      const normalizedPath = storedPath?.replace(/\\/g, "/");
+      const prefix = "/images/products/";
+      if (!normalizedPath?.startsWith(prefix)) {
+        return;
       }
-    }
-    await image.destroy();
+
+      const filePath = path.resolve(
+        productsDirectory,
+        normalizedPath.slice(prefix.length),
+      );
+      const relativePath = path.relative(productsDirectory, filePath);
+      if (
+        !relativePath ||
+        relativePath === ".." ||
+        relativePath.startsWith(`..${path.sep}`) ||
+        path.isAbsolute(relativePath)
+      ) {
+        return;
+      }
+
+      await fs.remove(filePath);
+    };
+
+    await Promise.all([
+      removeProductFile(image.image),
+      removeProductFile(image.thumbnail),
+    ]);
+    await image.destroy({ transaction: t });
+    await t.commit();
+
     return res.status(201).json({
       image,
       message: "Product image removed successfully.",
       success: true,
     });
   } catch (err) {
+    if (t && !t.finished) {
+      await t.rollback();
+    }
     console.error(err);
     return res.status(500).json({
       message: "image removal failed",

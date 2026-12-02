@@ -2,7 +2,7 @@ import { Link, useLocation } from "react-router-dom";
 import noProductImage from "../../assets/images/noproduct.png";
 import { useAuth } from "../../context/AuthContext";
 import {API_URL} from "../../services/api";
-function Cart({ cartItems = [], handleRemoveCartItem }) {
+function Cart({ cartItems = [], handleRemoveCartItem, className = "col" }) {
   // const cartCount = cartItems.reduce((total, item) => total + item.quantity, 0);
 
   const { pathname } =  useLocation();
@@ -14,7 +14,7 @@ function Cart({ cartItems = [], handleRemoveCartItem }) {
 
 
   return (
-    <div className="col">
+    <div className={className}>
       <div className="row cart border shadow p-2 mb-4 rounded">
         <p className="fw-semibold">Shop smart and quick.</p>
         <p className="fw-semibold">Get it here, be the first.</p>
