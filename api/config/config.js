@@ -13,7 +13,9 @@ module.exports = {
     host: process.env.DB_HOST,
     port: process.env.DB_PORT,
     dialect: "postgres", // 💡 Keep this string raw, do not wrap it in process.env unless defined in .env
-       
+    dialectOptions: {
+      ssl: sslOptions,
+    },   
   },
   staging: {
     username: process.env.DB_USER,

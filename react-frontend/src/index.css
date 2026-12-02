@@ -15,7 +15,7 @@ body{
     font-variation-settings:
             "wdth" 100;
     font-style: normal;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 400;
 }
 
@@ -39,7 +39,7 @@ a{
     text-decoration: none;
     color: inherit;
 }
-
+/*  */
 
 .auth-layout {
     display: flex;
