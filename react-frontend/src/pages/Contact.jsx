@@ -1,35 +1,36 @@
-import { useState } from "react";
-import ContactForm from '../componentes/customer/ContactForm';
-import logo from '../assets/images/slidertwo.png'
+import { ArrowDown, MapPin } from "lucide-react";
+import ContactForm from "../componentes/customer/ContactForm";
+
 function Contact() {
-  
   return (
-    <>
-      <div className="row">
-        <div className="col-md-12 text-center p-2 bg-primary py-5">
-          <h1 className="display-4">Get in Touch</h1>
-          <p className="text-light">
-            We love our customers. Feel free to contact us at any time. We are
-            available via email, live chat, or phone.
+    <main className="contact-page">
+      <section className="contact-hero">
+        <div className="contact-hero-copy">
+          <span className="contact-eyebrow">We’re here to help</span>
+          <h1>Let’s talk about what you need.</h1>
+          <p>
+            Questions about an order or need a hand finding the right thing?
+            Send us a message and our team will be happy to help.
           </p>
+          <a className="contact-scroll-link" href="#contact-form">
+            Get in touch <ArrowDown size={16} aria-hidden="true" />
+          </a>
         </div>
-      </div>
-      <div className="row contact-info">
-        <div className="col-md-6">
-          <h1 className="display-5 mb-4 text-center">Come & Say Hi</h1>
-          <div className="row">
-            <div className="col">
-              <p className="text-center">4620 Ivory Park, Sibiya street, Ext 6</p>
-              <p className="text-center">Midrand, 1685</p>
-            </div>
+        <div className="contact-location">
+          <span className="contact-location-icon">
+            <MapPin size={20} aria-hidden="true" />
+          </span>
+          <div>
+            <span className="contact-location-label">Find us</span>
+            <p>4620 Ivory Park, Sibiya street, Ext 6</p>
+            <p>Midrand, 1685</p>
           </div>
         </div>
-        <div className="col-md-6 mb-4">
-          <img src={logo} alt="bhala logo" width={500} height={500} />
-        </div>
+      </section>
+      <div id="contact-form" className="contact-form-section">
+        <ContactForm />
       </div>
-      <ContactForm/>
-    </>
+    </main>
   );
 }
 

@@ -41,7 +41,8 @@ function FeatureBrandSlider({ brands = [] , onBrandClick }) {
 
       <div className="brand-slider" ref={sliderRef}>
         {brands.map((brand) => (
-          <div
+          <button
+            type="button"
             className="brand-card"
             key={brand.id}
             onClick={() => onBrandClick?.(brand)}
@@ -54,7 +55,7 @@ function FeatureBrandSlider({ brands = [] , onBrandClick }) {
             </div>
 
             <h4>{brand.name}</h4>
-          </div>
+          </button>
         ))}
       </div>
     </section>
