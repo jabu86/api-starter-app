@@ -1,9 +1,9 @@
 @use "./_mixins" as *;
-$primary-color: #130febf7;
-$primary-color-lighter: #1d22d7;
+$primary-color: #101747;
+$primary-color-lighter: #202c77;
 
-$link-hover-color: #c4c4c5;
-$header-color: #ececec;
+$link-hover-color: #fff;
+$header-color: #b7c2e2;
 
 .header {
   @include header($primary-color, $header-color, space-between);
@@ -48,7 +48,6 @@ $header-color: #ececec;
       }
     }
   }
-
   // Mobile toggle button
   .navbar-toggler {
     color: $header-color;
@@ -286,7 +285,7 @@ $header-color: #ececec;
   }
 
   .form-floating {
-    textarea{
+    textarea {
       min-height: 140px;
     }
   }
@@ -424,7 +423,7 @@ $header-color: #ececec;
   padding-left: calc(var(--bs-gutter-x) * 0.5);
   margin-right: auto;
   margin-left: auto;
-  .contact-info{
+  .contact-info {
     align-items: center;
   }
   .product-wrapper {
@@ -833,15 +832,26 @@ $header-color: #ececec;
       scrollbar-width: none;
       padding: 5px 2px 15px;
       justify-content: center;
+
       &::-webkit-scrollbar {
         display: none;
       }
 
       .brand-card {
         flex: 0 0 160px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        font: inherit;
         text-align: center;
         cursor: pointer;
         scroll-snap-align: start;
+
+        &:focus-visible {
+          outline: 2px solid $primary-color;
+          outline-offset: 3px;
+        }
 
         .brand-image {
           height: 110px;
@@ -1002,6 +1012,362 @@ $header-color: #ececec;
     .slider-button {
       padding: 10px 20px;
       font-size: 14px;
+    }
+  }
+
+  .contact-page {
+    padding-bottom: 1rem;
+    color: #172554;
+
+    .contact-hero {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 3rem;
+      max-width: 1160px;
+      min-height: 330px;
+      margin: 0 auto;
+      padding: clamp(2rem, 6vw, 4.5rem);
+      overflow: hidden;
+      border-radius: 24px;
+      background:
+        radial-gradient(
+          ellipse at 82% 10%,
+          rgba(119, 130, 255, 0.3),
+          transparent 35%
+        ),
+        linear-gradient(125deg, #101747 0%, #202c77 58%, #3449a8 100%);
+      color: #fff;
+      box-shadow: 0 24px 60px rgba(23, 37, 84, 0.16);
+    }
+
+    .contact-hero-copy {
+      max-width: 650px;
+
+      .contact-eyebrow {
+        display: inline-block;
+        margin-bottom: 1rem;
+        color: #c7d2fe;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        max-width: 620px;
+        margin-bottom: 1rem;
+        color: #fff;
+        font-size: clamp(2.4rem, 5vw, 4rem);
+        font-weight: 700;
+        letter-spacing: -0.045em;
+        line-height: 1.05;
+      }
+
+      p {
+        max-width: 550px;
+        margin-bottom: 1.5rem;
+        color: #dbe4ff;
+        font-size: 1.05rem;
+        line-height: 1.7;
+      }
+    }
+
+    .contact-scroll-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      color: #fff;
+      font-weight: 700;
+      text-decoration: none;
+
+      svg {
+        transition: transform 0.2s ease;
+      }
+
+      &:hover {
+        color: #e0e7ff;
+
+        svg {
+          transform: translateY(3px);
+        }
+      }
+
+      &:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 5px;
+        border-radius: 2px;
+      }
+    }
+
+    .contact-location {
+      display: flex;
+      flex: 0 0 245px;
+      align-items: flex-start;
+      gap: 0.9rem;
+      padding: 1.25rem;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(12px);
+
+      .contact-location-icon {
+        display: grid;
+        flex: 0 0 2.5rem;
+        width: 2.5rem;
+        height: 2.5rem;
+        place-items: center;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.14);
+        color: #e0e7ff;
+      }
+
+      .contact-location-label {
+        display: block;
+        margin: 0.1rem 0 0.55rem;
+        color: #c7d2fe;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      p {
+        margin: 0;
+        color: #fff;
+        font-size: 0.85rem;
+        line-height: 1.6;
+      }
+    }
+
+    .contact-form-section {
+      max-width: 1160px;
+      margin: 0 auto;
+
+      > .row {
+        margin-right: 0;
+        margin-left: 0;
+      }
+
+      .auth-wrapper {
+        width: 100%;
+        min-height: 560px;
+        margin: 2.5rem auto;
+        border: 1px solid #e8ecf5;
+        box-shadow: 0 20px 55px rgba(23, 37, 84, 0.09);
+
+        .auth-visual {
+          flex: 0.9;
+        }
+
+        .auth-content {
+          flex: 1.1;
+          padding: 2rem;
+        }
+      }
+    }
+  }
+
+  @media (max-width: 767.98px) {
+    .contact-page {
+      .contact-hero {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2rem;
+        min-height: 0;
+        border-radius: 18px;
+      }
+
+      .contact-location {
+        flex-basis: auto;
+        width: 100%;
+        max-width: 360px;
+      }
+
+      .contact-form-section .auth-wrapper {
+        min-height: 0;
+        margin: 1.5rem auto;
+
+        .auth-content {
+          padding: 1.5rem;
+        }
+      }
+    }
+  }
+
+  @media (max-width: 480px) {
+    .contact-page {
+      .contact-hero {
+        padding: 2rem 1.5rem;
+      }
+    }
+
+    .customer-footer {
+      .customer-footer-main {
+        grid-template-columns: 1fr;
+        gap: 1.75rem;
+      }
+
+      .customer-footer-brand {
+        grid-column: auto;
+      }
+
+      .customer-footer-bottom {
+        flex-direction: column;
+        gap: 0.65rem;
+      }
+    }
+  }
+}
+
+.customer-footer {
+  margin-top: 3rem;
+  padding: 3.5rem max(2rem, calc((100% - 1160px) / 2)) 1.25rem;
+  background: #101747;
+  color: #dbe4ff;
+
+  .customer-footer-main {
+    display: grid;
+    grid-template-columns: 1.4fr 0.7fr 1.2fr;
+    gap: 3rem;
+    max-width: 1160px;
+    margin: 0 auto;
+    padding-bottom: 2.5rem;
+  }
+
+  .customer-footer-brand {
+    max-width: 320px;
+
+    .customer-footer-logo {
+      color: #fff;
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.06em;
+      text-decoration: none;
+
+      span {
+        color: #93a6ff;
+      }
+    }
+
+    p {
+      margin-top: 0.75rem;
+      color: #aeb9dc;
+      font-size: 0.9rem;
+      line-height: 1.7;
+    }
+  }
+
+  h2 {
+    margin-bottom: 1.1rem;
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .customer-footer-nav {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.7rem;
+
+    a {
+      color: #b7c2e2;
+      font-size: 0.88rem;
+      text-decoration: none;
+      transition: color 0.2s ease;
+
+      &:hover {
+        color: #fff;
+      }
+
+      &:focus-visible {
+        outline: 2px solid #93a6ff;
+        outline-offset: 4px;
+      }
+    }
+  }
+
+  .customer-footer-contact {
+    a,
+    p {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      margin-bottom: 0.85rem;
+      color: #b7c2e2;
+      font-size: 0.84rem;
+      line-height: 1.5;
+      text-decoration: none;
+
+      svg {
+        flex: 0 0 auto;
+        color: #93a6ff;
+      }
+    }
+
+    a {
+      &:hover {
+        color: #fff;
+      }
+
+      svg:last-child {
+        margin-left: auto;
+      }
+    }
+  }
+
+  .customer-footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    max-width: 1160px;
+    margin: 0 auto;
+    padding-top: 1.1rem;
+    border-top: 1px solid rgba(219, 228, 255, 0.15);
+    color: #91a0c9;
+    font-size: 0.78rem;
+
+    a {
+      color: #c7d2fe;
+      text-decoration: none;
+
+      &:hover {
+        color: #fff;
+      }
+    }
+  }
+  @media (max-width: 480px) {
+    .customer-footer {
+      .customer-footer-main {
+        grid-template-columns: 1fr;
+        gap: 1.75rem;
+      }
+
+      .customer-footer-brand {
+        grid-column: auto;
+      }
+
+      .customer-footer-bottom {
+        flex-direction: column;
+        gap: 0.65rem;
+      }
+      .customer-footer-contact{background: black}
+    }
+  }
+
+  @media (max-width: 767.98px) {
+    padding: 2.75rem 1.5rem 1.1rem;
+
+    .customer-footer-main {
+      grid-template-columns: 1fr;
+      gap: 1.75rem;
+    }
+
+    .customer-footer-brand {
+      grid-column: auto;
     }
   }
 }

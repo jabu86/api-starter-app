@@ -1,4 +1,4 @@
-import { use, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { API_URL } from "../services/api";
 import Slider from "../componentes/customer/Slider";
 import FeatureBrandSlider from "../componentes/customer/FeatureBrandSlider";
@@ -17,53 +17,52 @@ function Home() {
   const [isLoading, setIsLoading] = useState(true);
   const { addToCart } = useCart();
 
-  const getHomeProducts = async () => {
-    setIsLoading(true);
-    try {
-      const [latestRes, ratedRes, allBrandsRes, bestSellerRes, proCatRes] =
-        await Promise.all([
-          fetch(`${API_URL}/api/latest`),
-          fetch(`${API_URL}/api/top-rated`),
-          fetch(`${API_URL}/api/featured-brands`),
-          fetch(`${API_URL}/api/best-selling`),
-          fetch(`${API_URL}/api/products-categories`),
-        ]);
-
-      if (
-        !latestRes.ok ||
-        !ratedRes.ok ||
-        !allBrandsRes ||
-        !bestSellerRes ||
-        !proCatRes
-      ) {
-        throw new Error("Failed to load homepage products");
-      }
-
-      const latestData = await latestRes.json();
-      const ratedData = await ratedRes.json();
-      const brands = await allBrandsRes.json();
-      const bestSeller = await bestSellerRes.json();
-      const productCategories = await proCatRes.json();
-
-      setLatestProducts(latestData.products);
-      setTopRatedProducts(ratedData.products);
-      setFeaturedBrands(brands.brands);
-      setBestSellingProducts(bestSeller.products);
-      setProductCategories(productCategories.products);
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   const loadBrandProducts = (brand) => {
     // Implement the logic to load products for the selected brand
     // console.log("Selected brand:", brand);
     navigate(`/shop?brand=${encodeURIComponent(brand.name)}`);
   };
 
-  useState(() => {
+  useEffect(() => {
+    const getHomeProducts = async () => {
+      try {
+        const [latestRes, ratedRes, allBrandsRes, bestSellerRes, proCatRes] =
+          await Promise.all([
+            fetch(`${API_URL}/api/latest`),
+            fetch(`${API_URL}/api/top-rated`),
+            fetch(`${API_URL}/api/featured-brands`),
+            fetch(`${API_URL}/api/best-selling`),
+            fetch(`${API_URL}/api/products-categories`),
+          ]);
+
+        if (
+          !latestRes.ok ||
+          !ratedRes.ok ||
+          !allBrandsRes.ok ||
+          !bestSellerRes.ok ||
+          !proCatRes.ok
+        ) {
+          throw new Error("Failed to load homepage products");
+        }
+
+        const latestData = await latestRes.json();
+        const ratedData = await ratedRes.json();
+        const brands = await allBrandsRes.json();
+        const bestSeller = await bestSellerRes.json();
+        const productCategories = await proCatRes.json();
+
+        setLatestProducts(latestData.products);
+        setTopRatedProducts(ratedData.products);
+        setFeaturedBrands(brands.brands);
+        setBestSellingProducts(bestSeller.products);
+        setProductCategories(productCategories.products);
+      } catch (error) {
+        console.error(error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
     getHomeProducts();
   }, []);
 

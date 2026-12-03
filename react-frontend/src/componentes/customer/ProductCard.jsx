@@ -14,7 +14,7 @@ function ProductCard({
   cols,
   cardCols
 }) {
-console.log(cols);
+
 
   return (
     <div className={`col-md-${cardCols} mb-4 product-wrapper`}>

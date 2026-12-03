@@ -303,7 +303,7 @@ function SingleProdcut() {
     }
   }, [product.id]);
 
-  console.log(relatedProducts);
+  
 
   return (
     <div className="row g-4 single-product-wrapper">
