@@ -1,7 +1,7 @@
 import { useAuth } from "../../context/AuthContext.jsx";
 import { Link } from "react-router-dom";
 
-function Header({ handleSideBarClick }) {
+function Header({ handleSideBarClick, sideBarOpen }) {
   const { user, logout } = useAuth();
 
   return (
@@ -10,6 +10,10 @@ function Header({ handleSideBarClick }) {
         <button
           className="btn btn-dark text-bg-light p-lg-2 m-1"
           onClick={handleSideBarClick}
+          type="button"
+          aria-label={sideBarOpen ? "Close admin navigation" : "Open admin navigation"}
+          aria-controls="admin-sidebar"
+          aria-expanded={sideBarOpen}
         >
           <span className="navbar-toggler-icon"></span>
         </button>

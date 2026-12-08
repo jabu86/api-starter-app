@@ -1,17 +1,32 @@
 import { Link, useLocation } from "react-router-dom";
 import noProductImage from "../../assets/images/noproduct.png";
 import { useAuth } from "../../context/AuthContext";
-import {API_URL} from "../../services/api";
+import { useCart } from "../../context/CartContext";
+import { API_URL } from "../../services/api";
 function Cart({ cartItems = [], handleRemoveCartItem, className = "col" }) {
-  // const cartCount = cartItems.reduce((total, item) => total + item.quantity, 0);
-
-  const { pathname } =  useLocation();
+  const { pathname } = useLocation();
   const { user } = useAuth();
+  const { setCartItems } = useCart();
+  const itemCount = cartItems.reduce(
+    (total, item) => total + (Number(item.quantity) || 1),
+    0,
+  );
   const cartTotal = cartItems.reduce(
-    (total, item) => total + Number(item.price) * item.quantity,
+    (total, item) =>
+      total + Number(item.price) * (Number(item.quantity) || 1),
     0,
   );
 
+  const changeQuantity = (id, change) => {
+    setCartItems((items) =>
+      items.map((item) => {
+        if (item.id !== id) return item;
+
+        const quantity = Math.max(1, Number(item.quantity) || 1);
+        return { ...item, quantity: Math.max(1, quantity + change) };
+      }),
+    );
+  };
 
   return (
     <div className={className}>
@@ -35,7 +50,7 @@ function Cart({ cartItems = [], handleRemoveCartItem, className = "col" }) {
           <p className="mt-2">
             You have{" "}
             <span className="badge rounded-pill text-bg-dark">
-              {cartItems.length}
+              {itemCount}
             </span>{" "}
             items in a cart
           </p>
@@ -43,85 +58,85 @@ function Cart({ cartItems = [], handleRemoveCartItem, className = "col" }) {
             const activeImage = item.images?.find((img) => img.active);
 
             return (
-              <div className="row cart-body" key={item.id}>
-                <div className="col-md-4 mb-2 mt-2 cart-img-wrapper">
+              <div className="cart-body" key={item.id}>
+                <div className="cart-img-wrapper">
                   <Link to={`/shop/${item.slug}`}>
                     {activeImage ? (
                       <img
                         src={`${API_URL}${activeImage.thumbnail}`}
                         className="cart-img"
                         alt={item.name}
-                        width={50}
-                        height={50}
                       />
                     ) : (
                       <img
                         src={noProductImage}
-                        className="card-img"
+                        className="cart-img"
                         alt="No product"
-                        width={50}
-                        height={50}
                       />
                     )}
                   </Link>
                 </div>
 
-                <div className="col-md-8 mt-2 cart-content">
+                <div className="cart-content">
                   <button
                     type="button"
-                    className="btn btn-danger btn-sm remove-btn border-0"
+                    className="btn btn-danger btn-sm remove-btn"
                     onClick={() => handleRemoveCartItem(item.id)}
+                    aria-label={`Remove ${item.name} from cart`}
                   >
-                    X
+                    &times;
                   </button>
-                  <ul className="list-group">
-                    <li className="list-item ">
-                      <p>{item.name}</p>
-                    </li>
-                    <li className="list-item ">
-                      <div className="row">
-                        <div className="col">
-                          <p>Price :</p>
-                        </div>
-                        <div className="col text-end">
-                          <strong>R {Number(item.price).toFixed(2)}</strong>
-                        </div>
-                      </div>
-                    </li>
-                    <li className="list-item ">
-                      <div className="row">
-                        <div className="col">
-                          <p>Subtotal :</p>
-                        </div>
-                        <div className="col text-end">
-                          <strong>
-                            R {item.price} X {item.quantity}{" "}
-                          </strong>
-                        </div>
-                      </div>
-                    </li>
-                  </ul>
+                  <h3 className="cart-item-name">{item.name}</h3>
+                  <p className="cart-item-price">
+                    R {Number(item.price).toFixed(2)} each
+                  </p>
+                  <div className="cart-item-meta">
+                    <div
+                      className="cart-quantity-control"
+                      role="group"
+                      aria-label={`Quantity for ${item.name}`}
+                    >
+                      <button
+                        type="button"
+                        aria-label={`Decrease ${item.name} quantity`}
+                        disabled={(Number(item.quantity) || 1) <= 1}
+                        onClick={() => changeQuantity(item.id, -1)}
+                      >
+                        -
+                      </button>
+                      <output>{Number(item.quantity) || 1}</output>
+                      <button
+                        type="button"
+                        aria-label={`Increase ${item.name} quantity`}
+                        onClick={() => changeQuantity(item.id, 1)}
+                      >
+                        +
+                      </button>
+                    </div>
+                    <strong className="cart-item-subtotal">
+                      R{" "}
+                      {(
+                        Number(item.price) * (Number(item.quantity) || 1)
+                      ).toFixed(2)}
+                    </strong>
+                  </div>
                 </div>
               </div>
             );
           })}
 
-          <div className="row mb-2">
-            <h4 className="lead mt-2">Cart Summary</h4>
-            <div className="col-md-6">
-              <p>items</p>
-              <p>
-                <strong>Total</strong>:
-              </p>
+          <div className="cart-summary">
+            <h4>Cart Summary</h4>
+            <div className="cart-summary-row">
+              <span>Items</span>
+              <strong>{itemCount}</strong>
             </div>
-            <div className="col-md-6 mt-2">
-              <p>{cartItems.length}</p>
-              <p>
-                <strong>R {cartTotal.toFixed(2)}</strong>
-              </p>
+            <div className="cart-summary-row">
+              <strong>Total</strong>
+              <strong>R {cartTotal.toFixed(2)}</strong>
             </div>
           </div>
-          <div className="row m-1 mb-2">
+          <div className="cart-actions">
             <Link
               to="/cart"
               className="btn btn-info"
@@ -131,7 +146,7 @@ function Cart({ cartItems = [], handleRemoveCartItem, className = "col" }) {
             </Link>
             {user &&  pathname === "/cart" && (
               <Link to="/shipping" className="btn btn-primary mt-2 mb-2">
-                Contiune
+                Continue
               </Link>
             )}
           </div>

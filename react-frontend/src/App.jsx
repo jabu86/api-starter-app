@@ -47,15 +47,28 @@ import ProtectedRouter from "./componentes/ProtectedRouter.jsx";
 import PublicRouter from "./componentes/PublicRouter.jsx";
 
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 function App() {
 
     // Modal control
-    const [sideBarOpen, setSetBarOpen] = useState(true)
+    const [sideBarOpen, setSetBarOpen] = useState(() => window.matchMedia("(min-width: 768px)").matches)
     const [show, setShow] = useState(false);
-    function handleSideBarClick(e){
-        setSetBarOpen(!sideBarOpen);
+    useEffect(() => {
+        const desktopViewport = window.matchMedia("(min-width: 768px)");
+        const updateSideBarForViewport = (event) => {
+            setSetBarOpen(event.matches);
+        };
+        desktopViewport.addEventListener("change", updateSideBarForViewport);
+        return () => desktopViewport.removeEventListener("change", updateSideBarForViewport);
+    }, []);
+    function handleSideBarClick(){
+        setSetBarOpen((isOpen) => !isOpen);
+    }
+    function closeSideBarOnMobile(){
+        if (window.matchMedia("(max-width: 767.98px)").matches) {
+            setSetBarOpen(false);
+        }
     }
     function handleOpenModal() {
          setShow(!show);
@@ -106,7 +119,7 @@ function App() {
 
                     <Route path="/admin" element={
                         <ProtectedRouter  allowedRoles={['user', 'admin']}>
-                            <AdminLayout handleSideBarClick={handleSideBarClick} sideBarOpen={sideBarOpen} />
+                            <AdminLayout handleSideBarClick={handleSideBarClick} closeSideBarOnMobile={closeSideBarOnMobile} sideBarOpen={sideBarOpen} />
                         </ProtectedRouter>
                     } >
                         <Route style={{ padding: "20px", flex: 1 }} path="/admin" element={<Dashboard />} />

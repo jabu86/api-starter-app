@@ -69,7 +69,8 @@ function Orders() {
     <div className="row p-2">
       <div className="col-12 mb-1">
         <SearchBar search={search} setSearch={setSearch} getData={getOrders} />
-        <table className="table table-responsive">
+        <div className="table-responsive admin-table-scroll" tabIndex={0} role="region" aria-label="Scrollable admin table">
+        <table className="table">
           <caption>List of brands</caption>
           <thead>
             <tr>
@@ -91,6 +92,7 @@ function Orders() {
             />
           </tbody>
         </table>
+        </div>
       </div>
     </div>
         </>

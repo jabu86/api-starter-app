@@ -13,12 +13,24 @@ import {
 import { useAuth } from "../../context/AuthContext";
 import { useLocation } from "react-router";
 
-function SideBar({ sideBarOpen }) {
+function SideBar({ sideBarOpen, closeSideBarOnMobile }) {
   const location = useLocation();
   const path = location.pathname;
   const { user } = useAuth();
   return (
-    <aside className={`sidebar col-sm-2 ${sideBarOpen ? "open" : "close"}`}>
+    <aside
+      id="admin-sidebar"
+      className={`sidebar col-sm-2 ${sideBarOpen ? "open" : "close"}`}
+      aria-hidden={!sideBarOpen}
+    >
+      <button
+        type="button"
+        className="sidebar-close"
+        aria-label="Close admin navigation"
+        onClick={closeSideBarOnMobile}
+      >
+        <span aria-hidden="true">&times;</span>
+      </button>
       <div className="user-info mt-5">
         <h2>Admin</h2>
         <p>
@@ -27,7 +39,7 @@ function SideBar({ sideBarOpen }) {
           {user.name}
         </p>
       </div>
-      <nav className="mt-1">
+      <nav className="mt-1" onClick={closeSideBarOnMobile}>
         <ul className="nav nav-pills flex-column mb-auto p-1">
           <li className="nav-item">
             <Link

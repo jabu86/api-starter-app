@@ -27,14 +27,19 @@ function ReviewForm({
     addReviewRating(form);
   };
   return (
-    <div className="row">
+    <div className="review-form-panel">
       {user && (
-        <form onSubmit={handelSubmit}>
+        <form className="review-form" onSubmit={handelSubmit}>
+          <div className="review-form-heading">
+            <h3>{isEditing ? "Edit your review" : "Share your review"}</h3>
+            <p>Tell other shoppers what you think about this product.</p>
+          </div>
           <div className="form-group mb-2">
-            <label>
+            <label htmlFor="review-rating">
               <strong>Rating</strong>
             </label>
             <select
+              id="review-rating"
               className={`form-control ${errors.ratings ? "is-invalid" : ""}`}
               value={form.rating}
               name="rating"
@@ -55,10 +60,11 @@ function ReviewForm({
             )}
           </div>
           <div className="form-group mb-2">
-            <label>
+            <label htmlFor="review-comment">
               <strong>Comment</strong>
             </label>
             <textarea
+              id="review-comment"
               className={`form-control ${errors.review ? "is-invalid" : ""}`}
               placeholder="Write review here..."
               rows={5}
@@ -71,7 +77,7 @@ function ReviewForm({
             )}
           </div>
 
-          <div className="form-group text-end">
+          <div className="review-form-actions">
             {isEditing ? (
               <button type="submit" className="btn btn-info">
                 Edit Review

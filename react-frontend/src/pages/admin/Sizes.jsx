@@ -200,7 +200,8 @@ function Sizes({ openModal, show }) {
         </div>
     <div className="row p-2">
       <div className="col-12 mb-1">
-        <table className="table table-responsive">
+        <div className="table-responsive admin-table-scroll" tabIndex={0} role="region" aria-label="Scrollable admin table">
+        <table className="table">
           <caption>List of sizes</caption>
           <thead>
             <tr>
@@ -219,6 +220,7 @@ function Sizes({ openModal, show }) {
             />
           </tbody>
         </table>
+        </div>
       </div>
       {show && (
         <Modal

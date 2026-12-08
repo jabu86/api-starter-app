@@ -433,7 +433,8 @@ function Products({ openModal, show }) {
         </div>
         <div className="row p-2">
           <div className="col-md-12">
-            <table className="table table-responsive">
+            <div className="table-responsive admin-table-scroll" tabIndex={0} role="region" aria-label="Scrollable admin table">
+            <table className="table admin-table-wide">
               <caption>List of products</caption>
               <thead>
               <tr>
@@ -458,6 +459,7 @@ function Products({ openModal, show }) {
               />
               </tbody>
             </table>
+            </div>
             {show && (
                 <Modal
                     openModal={openModal}
