@@ -12,12 +12,18 @@ function ProductCard({
   handlePageChange,
   isLoading,
   cols,
-  cardCols
+  cardCols,
+  headerAction,
 }) {
 
 
   return (
     <div className={`col-md-${cardCols} mb-4 product-wrapper`}>
+    {headerAction && (
+      <div className="product-grid-actions">
+        {headerAction}
+      </div>
+    )}
     <div className="row g-3">
 
       {isLoading ? (
