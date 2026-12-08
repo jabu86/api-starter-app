@@ -33,6 +33,11 @@ function Profile() {
 
   const { logout } = useAuth();
 
+  useEffect(() => {
+    if (!imagePreview.startsWith("blob:")) return;
+    return () => URL.revokeObjectURL(imagePreview);
+  }, [imagePreview]);
+
   const handleLogout = async () => {
     await logout();
     navigate("/login");
@@ -251,17 +256,18 @@ function Profile() {
 
   return (
     <>
-      <div className="row gap-2 mb-4">
-        <h1 class="mb-0">User Profile</h1>
+      <div className="row g-3 mb-4 profile-page">
+        <div className="col-12">
+          <h1 className="profile-page-title">User Profile</h1>
+        </div>
         <ProfileImage
           imageUrl={imageUrl}
           imagePreview={imagePreview}
           user={user}
-        />{" "}
-        <div className="col">
-          <div className="border rounded shadow m-0">
-            <div className="card-header p-0 border-bottom-0">
-              <ul className="nav nav-tabs">
+        />
+        <div className="col-12 col-md-8 profile-content-column">
+          <div className="profile-content-card">
+              <ul className="nav nav-tabs profile-tabs">
                 <li className="nav-item">
                   <button
                     className={`nav-link ${showOrder ? "active" : ""}`}
@@ -296,12 +302,13 @@ function Profile() {
                 </li>
               </ul>
 
-              <div className="card-body p-2">
+              <div className="profile-panel-body">
                 {/* Component Display on nav click */}
 
                 {showOrder && <OrderListHistory orders={userOrders} />}
                 {showUserInfo && (
                   <ProfileUserForm
+                    key={user.id}
                     onSubmit={handleUpdateUserInfo}
                     user={user}
                     errors={errors}
@@ -312,14 +319,14 @@ function Profile() {
                 {showRestPassword && (
                   <ProfileResetPassword
                     onSubmit={handleResetPassword}
-                    user={user}
                     errors={errors}
                   />
                 )}
 
                 {showDeleteUser && (
-                  <div className="">
-                    <h2>Delete User</h2>
+                  <div className="profile-delete-panel">
+                    <h2>Delete account</h2>
+                    <p>This action permanently removes your account.</p>
                     <div className="row m-0">
                       <button
                         className="btn btn-danger"
@@ -331,7 +338,6 @@ function Profile() {
                   </div>
                 )}
               </div>
-            </div>
           </div>
         </div>
       </div>
