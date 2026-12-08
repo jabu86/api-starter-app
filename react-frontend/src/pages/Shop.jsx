@@ -8,6 +8,7 @@ import CategoryList from "../componentes/customer/CategoryList.jsx";
 import BrandList from "../componentes/customer/BrandList.jsx";
 import { API_URL } from "../services/api";
 import { useCart } from "../context/CartContext";
+import { RotateCcw } from "lucide-react";
 
 const EMPTY_FILTERS = {
   search: "",
@@ -28,8 +29,11 @@ function Shop() {
 
   const initialFilters = {
     ...EMPTY_FILTERS,
+    search: searchParams.get("search") || "",
+    size: searchParams.get("size") || "",
     sort: searchParams.get("sort") || "",
     category: searchParams.get("category") || "",
+    subCategoryId: searchParams.get("subCategoryId") || "",
     brand: searchParams.get("brand") || "",
   };
   const [filters, setFilters] = useState(initialFilters);
@@ -93,6 +97,7 @@ function Shop() {
   };
 
   const hasActiveFilters = Object.values(filters).some(Boolean);
+  const activeFilterCount = Object.values(filters).filter(Boolean).length;
 
   const getCategory = async () => {
     try {
@@ -168,6 +173,37 @@ function Shop() {
     updateFilters({ brand: brandName });
   };
 
+  const selectedSubCategory = categories
+    .find((category) => category.name === filters.category)
+    ?.subCategory?.find(
+      (subCategory) =>
+        String(subCategory.id) === String(filters.subCategoryId),
+    );
+  const sortLabels = {
+    highest: "Price: high to low",
+    lowest: "Price: low to high",
+  };
+  const activeBreadcrumbItems = [
+    filters.category && {
+      key: "category",
+      label: `Category: ${filters.category}`,
+    },
+    filters.subCategoryId && {
+      key: "sub-category",
+      label: `Subcategory: ${selectedSubCategory?.name || filters.subCategoryId}`,
+    },
+    filters.brand && { key: "brand", label: `Brand: ${filters.brand}` },
+    filters.search && { key: "search", label: `Search: ${filters.search}` },
+    filters.size && {
+      key: "size",
+      label: `Size: ${filters.size.toUpperCase()}`,
+    },
+    filters.sort && {
+      key: "sort",
+      label: sortLabels[filters.sort] || filters.sort,
+    },
+  ].filter(Boolean);
+
   return (
     <Fragment>
       <div className="row">
@@ -190,11 +226,26 @@ function Shop() {
           </span>
         </div>
         <div className="col-md-10">
-          <nav aria-label="breadcrumb">
+          <nav className="shop-breadcrumb-bar" aria-label="breadcrumb">
             <ol className="breadcrumb">
               <li className="breadcrumb-item">
                 <Link to="/shop">shop</Link>
               </li>
+              {activeBreadcrumbItems.map((item, index) => (
+                <li
+                  className={`breadcrumb-item ${
+                    index === activeBreadcrumbItems.length - 1 ? "active" : ""
+                  }`}
+                  aria-current={
+                    index === activeBreadcrumbItems.length - 1
+                      ? "page"
+                      : undefined
+                  }
+                  key={item.key}
+                >
+                  {item.label}
+                </li>
+              ))}
             </ol>
           </nav>
         </div>
@@ -206,16 +257,20 @@ function Shop() {
             categories={categories}
             searchByCategory={searchByCategory}
             searchBySubCategory={searchBySubCategory}
+            selectedCategory={filters.category}
+            selectedSubCategoryId={filters.subCategoryId}
           />
           <Filter
             size={filters.size}
             sort={filters.sort}
             filterProducts={filterProducts}
             sortProducts={sortProducts}
-            onReset={resetFilters}
-            hasActiveFilters={hasActiveFilters}
           />
-          <BrandList brands={brands} searchByBrand={searchByBrand} />
+          <BrandList
+            brands={brands}
+            searchByBrand={searchByBrand}
+            selectedBrand={filters.brand}
+          />
         </div>
 
         {/* shop products */}
@@ -227,6 +282,25 @@ function Shop() {
           isLoading={isLoading}
           cols={3}
           cardCols={7}
+          headerAction={
+            <button
+              type="button"
+              className="shop-clear-filters"
+              onClick={resetFilters}
+              disabled={!hasActiveFilters}
+              aria-label="Clear all active shop filters"
+            >
+              <span className="shop-clear-filters-icon" aria-hidden="true">
+                <RotateCcw size={15} strokeWidth={2.25} />
+              </span>
+              <span>Clear filters</span>
+              {hasActiveFilters && (
+                <span className="shop-clear-filters-count">
+                  {activeFilterCount}
+                </span>
+              )}
+            </button>
+          }
         />
 
         {/* shop cart */}

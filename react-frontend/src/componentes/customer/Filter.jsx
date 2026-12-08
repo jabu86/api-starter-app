@@ -3,8 +3,6 @@ function Filter({
   sortProducts,
   sort,
   size,
-  onReset,
-  hasActiveFilters,
 }) {
   return (
     <div className="row">
@@ -47,16 +45,6 @@ function Filter({
             <option value="highest">Price: high to low</option>
             <option value="lowest">Price: low to high</option>
           </select>
-        </li>
-        <li className="list-group-item">
-          <button
-            type="button"
-            className="btn btn-link text-dark text-decoration-none p-0 w-100 text-start"
-            onClick={onReset}
-            disabled={!hasActiveFilters}
-          >
-            Reset filters
-          </button>
         </li>
       </ul>
     </div>
