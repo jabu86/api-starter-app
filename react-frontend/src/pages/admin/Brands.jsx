@@ -258,7 +258,8 @@ function Brands({ openModal, show }) {
       </div>
     <div className="row p-3">
       <div className="col-12 mb-1">
-        <table className="table table-responsive">
+        <div className="table-responsive admin-table-scroll" tabIndex={0} role="region" aria-label="Scrollable admin table">
+        <table className="table">
           <caption>List of brands</caption>
           <thead>
             <tr>
@@ -278,6 +279,7 @@ function Brands({ openModal, show }) {
             />
           </tbody>
         </table>
+        </div>
       </div>
       {show && (
         <Modal
