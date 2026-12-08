@@ -218,7 +218,7 @@ function Shop() {
         </div>
       </div>
       <hr />
-      <div className="row">
+      <div className="row mb-2">
         <div className="col-md-2">
           Products{" "}
           <span className="badge rounded-pill text-bg-dark ms-2">
