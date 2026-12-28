@@ -230,7 +230,6 @@ exports.products = async (req, res) => {
       });
 
       sizeProductIds = sizeProducts.map((product) => product.id);
-
     }
     // ---------------------------------------
     // 2. BUILD PRODUCT WHERE
@@ -240,26 +239,55 @@ exports.products = async (req, res) => {
       active: true,
     };
 
-    if (search.trim()) {
-      const searchTerm = search.trim();
+    // if (search.trim()) {
+    //   const searchTerm = search.trim();
+    //   productWhere[Op.or] = [
+    //     {
+    //       name: {
+    //         [Op.like]: `%${searchTerm}%`,
+    //       },
+    //     },
+    //     {
+    //       description: {
+    //         [Op.like]: `%${searchTerm}%`,
+    //       },
+    //     },
+    //     {
+    //       price: sequelize.where(
+    //         sequelize.cast(sequelize.col("price"), "TEXT"),
+    //         {
+    //           [Op.like]: `%${searchTerm}%`,
+    //         },
+    //       ),
+    //     },
+    //   ];
+    // }
+    if (search) {
+      const searchTerm = `%${search}%`;
+
       productWhere[Op.or] = [
         {
           name: {
-            [Op.like]: `%${searchTerm}%`,
+            [Op.iLike]: searchTerm,
           },
         },
         {
           description: {
-            [Op.like]: `%${searchTerm}%`,
+            [Op.iLike]: searchTerm,
+          },
+        },
+        sequelize.where(sequelize.cast(sequelize.col("price"), "TEXT"), {
+          [Op.iLike]: searchTerm,
+        }),
+        {
+          "$brand.name$": {
+            [Op.iLike]: searchTerm,
           },
         },
         {
-          price: sequelize.where(
-            sequelize.cast(sequelize.col("price"), "TEXT"),
-            {
-              [Op.like]: `%${searchTerm}%`,
-            },
-          ),
+          "$category.name$": {
+            [Op.iLike]: searchTerm,
+          },
         },
       ];
     }
@@ -271,11 +299,17 @@ exports.products = async (req, res) => {
     let order = [["id", "DESC"]];
 
     if (sort === "lowest") {
-      order = [["price", "ASC"]];
+      order = [
+        ["price", "ASC"],
+        ["id", "ASC"],
+      ];
     }
 
     if (sort === "highest") {
-      order = [["price", "DESC"]];
+      order = [
+        ["price", "DESC"],
+        ["id", "ASC"],
+      ];
     }
 
     if (sort === "latest") {
@@ -322,17 +356,35 @@ exports.products = async (req, res) => {
     //get sub category relationships and filter by product sub-category name if provided
     const filterIncludes = [];
 
-    if (categoryName) {
+    if (categoryName || search) {
       filterIncludes.push({
         association: "category",
         attributes: [],
-        where: {
-          name: categoryName,
-        },
-        required: true,
+        required: !!categoryName,
+        ...(categoryName && {
+          where: {
+            name: {
+              [Op.iLike]: categoryName,
+            },
+          },
+        }),
       });
     }
 
+    if (brandName || search) {
+      filterIncludes.push({
+        association: "brand",
+        attributes: [],
+        required: !!brandName,
+        ...(brandName && {
+          where: {
+            name: {
+              [Op.iLike]: brandName,
+            },
+          },
+        }),
+      });
+    }
     if (subCategoryId) {
       filterIncludes.push({
         association: "sub_category_products",
@@ -344,16 +396,6 @@ exports.products = async (req, res) => {
       });
     }
 
-    if (brandName) {
-      filterIncludes.push({
-        association: "brand",
-        attributes: [],
-        where: {
-          name: brandName,
-        },
-        required: true,
-      });
-    }
     let rankedOrder = order;
 
     if (rankedProductIds !== null) {
@@ -392,7 +434,7 @@ exports.products = async (req, res) => {
       offset,
       order: rankedOrder,
       distinct: true,
-      subQuery: false, // Ensure proper handling of the include with limit and offset
+      // subQuery: false, // Ensure proper handling of the include with limit and offset
     });
 
     // 2. Extract IDs
@@ -540,21 +582,18 @@ exports.product = async (req, res) => {
         [
           sequelize.fn(
             "AVG",
-            sequelize.cast(sequelize.col("ratings"), "INTEGER")
+            sequelize.cast(sequelize.col("ratings"), "INTEGER"),
           ),
           "averageRating",
         ],
-        [
-          sequelize.fn("COUNT", sequelize.col("id")),
-          "totalReviews",
-        ],
+        [sequelize.fn("COUNT", sequelize.col("id")), "totalReviews"],
       ],
       raw: true,
     });
 
     // Get the product's subcategories
     const subCategoryIds = product.sub_category_products.map(
-      (item) => item.sub_category_id
+      (item) => item.sub_category_id,
     );
 
     // Find related products
@@ -568,15 +607,17 @@ exports.product = async (req, res) => {
           { category_id: product.category_id },
           { brand_id: product.brand_id },
           ...(subCategoryIds.length
-            ? [{
-                id: {
-                  [Op.in]: literal(`(
+            ? [
+                {
+                  id: {
+                    [Op.in]: literal(`(
                     SELECT product_id
                     FROM sub_category_products
                     WHERE sub_category_id IN (${subCategoryIds.join(",")})
                   )`),
+                  },
                 },
-              }]
+              ]
             : []),
         ],
       },
@@ -598,16 +639,18 @@ exports.product = async (req, res) => {
       order: [["createdAt", "DESC"]],
     });
 
-    
     const ids = relatedProducts.map((product) => product.id);
 
     //get average ratings for all the products
-    const relatedProductsWithRatings = await averageRating(relatedProducts, ids);
+    const relatedProductsWithRatings = await averageRating(
+      relatedProducts,
+      ids,
+    );
     logger.info("Single product fetched successfully", {
-    productId: product.id,
-    averageRating: Number(ratingStats?.averageRating || 0),
-    totalReviews: Number(ratingStats?.totalReviews || 0),
-    relatedProductsCount: relatedProductsWithRatings.length,
+      productId: product.id,
+      averageRating: Number(ratingStats?.averageRating || 0),
+      totalReviews: Number(ratingStats?.totalReviews || 0),
+      relatedProductsCount: relatedProductsWithRatings.length,
     });
 
     return res.status(200).json({
@@ -617,7 +660,6 @@ exports.product = async (req, res) => {
       totalReviews: Number(ratingStats?.totalReviews || 0),
       relatedProductsWithRatings,
     });
-
   } catch (error) {
     logger.error("Failed to retrieve product", {
       message: error.message,
@@ -630,7 +672,7 @@ exports.product = async (req, res) => {
       error: error.message,
     });
   }
-}
+};
 
 //@desc  Get latest products
 //@route GET /api/latest
