@@ -2,8 +2,15 @@ require("dotenv").config();
 const express = require("express");
 const path = require("path");
 const cors = require("cors");
+
+
+const requestLogger = require("./middleware/requstLogger");
+const errorHandler = require("./middleware/errorHandle");
+
 const app = express();
 app.use(express.json());
+app.use(requestLogger);
+app.use(errorHandler);
 const allowedOrigins = [
   "http://localhost:5173",
   process.env.URL

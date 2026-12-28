@@ -74,6 +74,8 @@ function Home() {
 
   return (
     <>
+
+    
       <div className="row mb-5">
         <Slider />
       </div>

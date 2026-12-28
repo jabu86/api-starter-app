@@ -1,5 +1,5 @@
 const { Op, literal, fn, col } = require("sequelize");
-
+const logger = require("../utils/logger");
 const {
   Category,
   Brand,
@@ -18,30 +18,57 @@ const sequelize = require("../config/database");
 
 exports.index = async (req, res) => {
   try {
+    logger.info("Index page requested");
     res.status(200).json({ message: "Index Page Like the Home Page" });
   } catch (err) {
-    console.error(err);
+    logger.error("Failed to fetch index page", {
+      message: err.message,
+      stack: err.stack,
+    });
+    return res.status(500).json({
+      success: false,
+      message: "Unable to fetch index page",
+    });
   }
 };
 
 exports.home = (req, res) => {
   try {
+    logger.info("Home page requested");
     res.status(200).json({ message: "Home api contoller" });
   } catch (err) {
-    console.error(err);
+    logger.error("Failed to fetch home page", {
+      message: err.message,
+      stack: err.stack,
+    });
+    return res.status(500).json({
+      success: false,
+      message: "Unable to fetch home page",
+    });
   }
 };
 
 exports.about = (req, res) => {
   try {
+    logger.info("About page requested");
     res.status(200).json({ message: "About api contoller" });
   } catch (err) {
-    console.error(err);
+    logger.error("Failed to fetch about page", {
+      message: err.message,
+      stack: err.stack,
+    });
+    return res.status(500).json({
+      success: false,
+      message: "Unable to fetch about page",
+    });
   }
 };
 
 exports.contact = async (req, res) => {
   try {
+    logger.info("Creating contact message", {
+      email: req.body.email,
+    });
     const { name, email, message } = req.body;
     const contacts = await Contact.create({
       name,
@@ -53,15 +80,24 @@ exports.contact = async (req, res) => {
         .status(404)
         .json({ message: "Error createing contacts", success: false });
     }
+    logger.info("Message sent successfully", {
+      contactId: contacts.id,
+      email,
+    });
+
     return res
       .status(201)
       .json({ message: "Message sent successfully.", success: true });
   } catch (err) {
-    console.error(err);
+    logger.error("Failed to send message", {
+      message: err.message,
+      stack: err.stack,
+      email: req.body?.email,
+    });
 
     return res.status(500).json({
-      message: "Error creating sending message: ",
-      err,
+      success: false,
+      message: "Error creating and sending message",
     });
   }
 };
@@ -71,24 +107,34 @@ exports.contact = async (req, res) => {
 //@access Public
 exports.getCategory = async (req, res) => {
   try {
+    logger.info("Fetching categories", {
+      query: req.query,
+    });
     const categories = await Category.findAll({
       include: ["subCategory"],
       order: [["name", "ASC"]],
     });
 
-    if (!categories) {
+    if (!categories || categories.length === 0) {
+      logger.warn("No categories found");
       return res.status(404).json({
         message: "Category not found: ",
         success: false,
       });
     }
+    logger.info("Categories fetched successfully", {
+      count: categories.length,
+    });
     return res.status(200).json({
       success: true,
       message: "Category found successfull. ",
       categories,
     });
   } catch (err) {
-    console.error(err);
+    logger.error("Failed to fetch categories", {
+      message: err.message,
+      stack: err.stack,
+    });
 
     return res.status(500).json({
       message: "Getting categoy Error: ",
@@ -103,20 +149,30 @@ exports.getCategory = async (req, res) => {
 
 exports.getBrands = async (req, res) => {
   try {
+    logger.info("Fetching brands", {
+      query: req.query,
+    });
     const brands = await Brand.findAll({
       order: [["name", "ASC"]],
     });
-    if (!brands) {
+    if (!brands || brands.length === 0) {
+      logger.warn("No brands found");
       return res.status(404).json({
         message: "Brand not found: ",
         success: false,
       });
     }
+    logger.info("Brands fetched successfully", {
+      count: brands.length,
+    });
     return res
       .status(200)
       .json({ success: true, message: "Brand found successfull. ", brands });
   } catch (err) {
-    console.error(err);
+    logger.error("Failed to fetch brands", {
+      message: err.message,
+      stack: err.stack,
+    });
     return res.status(500).json({
       message: "Getting brand Error: ",
       err,
@@ -129,8 +185,17 @@ exports.getBrands = async (req, res) => {
 //@access Public
 exports.products = async (req, res) => {
   try {
-    const page = parseInt(req.query.page) || 1;
-    const limit = parseInt(req.query.limit) || 10;
+    logger.info("Fetching products", {
+      query: req.query,
+    });
+    const requestedPage = parseInt(req.query.page, 10);
+    const requestedLimit = parseInt(req.query.limit, 10);
+    const page =
+      Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
+    const limit =
+      Number.isInteger(requestedLimit) && requestedLimit > 0
+        ? Math.min(requestedLimit, 100)
+        : 10;
     const search = (req.query.search || "").trim();
     const sort = (req.query.sort || "").trim(); // Get sort parameter from query
     const size = req.query.size || "";
@@ -139,17 +204,6 @@ exports.products = async (req, res) => {
     const subCategoryId = (req.query.subCategoryId || "").trim(); // Get sub category id from query parameter
     // const subCategoryName = (req.query.subCategory || "").trim(); // Get sub category name from query parameter
     const brandName = (req.query.brand || "").trim(); // Get brand name from query parameter
-
-    // return console.log("Query Parameters:", {
-    //   page,
-    //   limit,
-    //   search,
-    //   sort,
-    //   size,
-    //   categoryName,
-    // subCategoryId,
-    // subCategoryName,
-    // });
 
     // ---------------------------------------
     // 1. FIND PRODUCTS THAT MATCH SIZE
@@ -177,7 +231,6 @@ exports.products = async (req, res) => {
 
       sizeProductIds = sizeProducts.map((product) => product.id);
 
-      // console.log("Matching product IDs:", sizeProductIds);
     }
     // ---------------------------------------
     // 2. BUILD PRODUCT WHERE
@@ -235,6 +288,7 @@ exports.products = async (req, res) => {
     let rankedProductIds = null;
 
     if (sort === "rating") {
+      logger.info("Sorting products by rating");
       const ratings = await Reviews.findAll({
         attributes: [
           "product_id",
@@ -256,13 +310,12 @@ exports.products = async (req, res) => {
       });
 
       rankedProductIds = ratings.map((item) => item.product_id);
-      // return console.log(rankedProductIds, 'top rated')
     }
 
     if (sort === "best-selling") {
+      logger.info("Sorting products by best-selling");
       const sales = await bestSelling();
       rankedProductIds = sales.map((item) => item.product_id);
-      // return console.log(rankedProductIds, 'top best selling')
     }
 
     //get category relationships and filter by category name if provided
@@ -351,7 +404,7 @@ exports.products = async (req, res) => {
         id: ids,
         active: true,
       },
-      order,
+      order: rankedOrder,
       include: [
         {
           model: Category,
@@ -392,6 +445,11 @@ exports.products = async (req, res) => {
     const productsWithRatings = await averageRating(rows, ids);
 
     const totalPages = Math.ceil(count / limit);
+    logger.info("Products fetched successfully", {
+      count,
+      limit,
+      page,
+    });
     return res.status(200).json({
       products: productsWithRatings,
       pagination: {
@@ -405,7 +463,10 @@ exports.products = async (req, res) => {
       success: true,
     });
   } catch (err) {
-    console.error(err);
+    logger.error("Failed to fetch products", {
+      message: err.message,
+      stack: err.stack,
+    });
     return res.status(500).json({
       message: "Getting Product Error: ",
       err,
@@ -418,6 +479,9 @@ exports.products = async (req, res) => {
 //@access Public
 exports.product = async (req, res) => {
   try {
+    logger.info("Fetching single product", {
+      params: req.params.slug,
+    });
     // Get the main product
     const product = await Products.findOne({
       where: {
@@ -458,6 +522,9 @@ exports.product = async (req, res) => {
     });
 
     if (!product) {
+      logger.warn("Product not found", {
+        slug: req.params.slug,
+      });
       return res.status(404).json({
         success: false,
         message: "Product not found",
@@ -536,6 +603,12 @@ exports.product = async (req, res) => {
 
     //get average ratings for all the products
     const relatedProductsWithRatings = await averageRating(relatedProducts, ids);
+    logger.info("Single product fetched successfully", {
+    productId: product.id,
+    averageRating: Number(ratingStats?.averageRating || 0),
+    totalReviews: Number(ratingStats?.totalReviews || 0),
+    relatedProductsCount: relatedProductsWithRatings.length,
+    });
 
     return res.status(200).json({
       success: true,
@@ -546,8 +619,11 @@ exports.product = async (req, res) => {
     });
 
   } catch (error) {
-    console.error(error);
-
+    logger.error("Failed to retrieve product", {
+      message: error.message,
+      stack: error.stack,
+      slug: req.params.slug,
+    });
     return res.status(500).json({
       success: false,
       message: "Unable to retrieve product",
@@ -561,6 +637,9 @@ exports.product = async (req, res) => {
 //@access Public
 exports.getLatestProducts = async (req, res) => {
   try {
+    logger.info("Fetching latest products", {
+      query: req.query,
+    });
     const products = await Products.findAll({
       where: { active: true },
       include: [
@@ -576,6 +655,9 @@ exports.getLatestProducts = async (req, res) => {
     });
 
     if (!products || products.length === 0) {
+      logger.warn("No latest products found", {
+        query: req.query,
+      });
       return res.status(404).json({
         success: false,
         message: "No latest products found",
@@ -585,13 +667,21 @@ exports.getLatestProducts = async (req, res) => {
 
     //get average ratings for all the products
     const productsWithRatings = await averageRating(products, ids);
+    logger.info("Latest products fetched successfully", {
+      count: productsWithRatings.length,
+      query: req.query,
+    });
 
     return res.status(200).json({
       success: true,
       products: productsWithRatings,
     });
   } catch (error) {
-    console.error(error);
+    logger.error("Failed to retrieve latest products", {
+      message: error.message,
+      stack: error.stack,
+      query: req.query,
+    });
     return res.status(500).json({
       success: false,
       message: "Unable to retrieve latest products",
@@ -604,26 +694,33 @@ exports.getLatestProducts = async (req, res) => {
 // @access Public
 exports.featuredBrands = async (req, res) => {
   try {
+    logger.info("Fetching featured brands");
     //Get all brands and order by name ascending
     const brands = await Brand.findAll();
     //check if brands is empty or null and return a message if it is
     if (!brands || brands.length === 0) {
+      logger.warn("No featured brands found");
       return res.status(200).json({
         message: "Brands not found.",
-
         brands: null,
         success: false,
       });
     }
+    logger.info("Featured brands fetched successfully", {
+      count: brands.length,
+    });
     return res.status(200).json({
-      hasAddress: true,
       brands,
       success: true,
     });
   } catch (error) {
+    logger.error("Failed to fetch featured brands", {
+      message: error.message,
+      stack: error.stack,
+    });
     return res.status(500).json({
+      success: false,
       message: "Error loading brands",
-      error: error,
     });
   }
 };
@@ -633,6 +730,7 @@ exports.featuredBrands = async (req, res) => {
 //@access Public
 exports.getTopRatedProducts = async (req, res) => {
   try {
+    logger.info("Fetching top-rated products");
     const products = await Products.findAll({
       where: {
         active: true,
@@ -672,11 +770,24 @@ exports.getTopRatedProducts = async (req, res) => {
       subQuery: false,
     });
 
+    if (!products || products.length === 0) {
+      logger.warn("No top-rated products found");
+    } else {
+      logger.info("Top-rated products fetched successfully", {
+        count: products.length,
+      });
+    }
+
     return res.status(200).json({
+      success: true,
       products,
     });
   } catch (error) {
-    console.error(error);
+    logger.error("Failed to retrieve top-rated products", {
+      message: error.message,
+      stack: error.stack,
+      query: req.query,
+    });
 
     return res.status(500).json({
       message: "Failed to retrieve top-rated products",
@@ -690,12 +801,14 @@ exports.getTopRatedProducts = async (req, res) => {
 //@access Public
 exports.getTopSellingProducts = async (req, res) => {
   try {
+    logger.info("Fetching top-selling products");
     // 1. Get products with more than 3 units sold
 
     const topSelling = await bestSelling();
 
     // No qualifying products
     if (topSelling.length === 0) {
+      logger.warn("No top-selling products found");
       return res.status(200).json({
         success: true,
         products: [],
@@ -708,6 +821,7 @@ exports.getTopSellingProducts = async (req, res) => {
     const products = await Products.findAll({
       where: {
         id: productIds,
+        active: true,
       },
 
       include: [
@@ -734,12 +848,19 @@ exports.getTopSellingProducts = async (req, res) => {
         return product || null;
       })
       .filter(Boolean);
+    logger.info("Top-selling products fetched successfully", {
+      count: result.length,
+    });
     return res.status(200).json({
       success: true,
       products: result,
     });
   } catch (error) {
-    console.error(error);
+    logger.error("Failed to retrieve best-selling products", {
+      message: error.message,
+      stack: error.stack,
+      query: req.query,
+    });
 
     return res.status(500).json({
       message: "Error retrieving best-selling products.",
@@ -758,6 +879,7 @@ exports.getTopSellingProducts = async (req, res) => {
 // @access Public
 exports.getProductCategories = async (req, res) => {
   try {
+    logger.info("Fetching products grouped by category");
     const categories = await Category.findAll({
       attributes: ["id", "name", "slug"],
       order: [["name", "DESC"]],
@@ -802,8 +924,8 @@ exports.getProductCategories = async (req, res) => {
     const categoryProducts = categories.map((category) => {
       const productsMap = new Map();
 
-      category.subCategory.forEach((subCategory) => {
-        subCategory.productAssignments.forEach((assignment) => {
+      (category.subCategory || []).forEach((subCategory) => {
+        (subCategory.productAssignments || []).forEach((assignment) => {
           const product = assignment.product;
 
           if (product && !productsMap.has(Number(product.id))) {
@@ -853,12 +975,24 @@ exports.getProductCategories = async (req, res) => {
       }),
     );
 
+    if (formattedCategories.length === 0) {
+      logger.warn("No products found in category listings");
+    } else {
+      logger.info("Products grouped by category fetched successfully", {
+        categoryCount: formattedCategories.length,
+        productCount: allProducts.length,
+      });
+    }
+
     return res.status(200).json({
       success: true,
       products: formattedCategories,
     });
   } catch (error) {
-    console.error(error);
+    logger.error("Failed to retrieve product categories", {
+      message: error.message,
+      stack: error.stack,
+    });
 
     return res.status(500).json({
       success: false,
@@ -914,7 +1048,11 @@ const averageRating = async (products, ids) => {
       };
     });
   } catch (error) {
-    console.error(error);
+    logger.error("Failed to calculate average ratings", {
+      message: error.message,
+      stack: error.stack,
+      productIds: ids,
+    });
     throw new Error("Error calculating average ratings.");
   }
 };
