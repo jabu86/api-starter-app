@@ -1,8 +1,9 @@
 
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext.jsx";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useCart } from "../../context/CartContext";
+import GlobalSearchBar from "./GlobalSearchBar";
 import {
   faCartShopping,
   faBars,
@@ -22,6 +23,12 @@ function Header() {
   const location = useLocation();
   const path = location.pathname;
   const navigate = useNavigate();
+  const [globalSearch, setGlobalSearch] = useState("");
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    setGlobalSearch(params.get("search") || "");
+  }, [location.pathname, location.search]);
 
   const closeMenu = () => {
     setMenuOpen(false);
@@ -35,6 +42,18 @@ function Header() {
   };
 
   const isActive = (route) => path === route ? "active" : "";
+
+  const handleGlobalSearch = () => {
+    const search = globalSearch.trim();
+    const params = new URLSearchParams();
+
+    if (search) {
+      params.set("search", search);
+    }
+
+    closeMenu();
+    navigate(`/shop${params.toString() ? `?${params.toString()}` : ""}`);
+  };
 
   return (
     <header className="header">
@@ -104,6 +123,17 @@ function Header() {
                 </Link>
               </li>
             </ul>
+
+            <div className="header-search">
+              <GlobalSearchBar
+                value={globalSearch}
+                onChange={setGlobalSearch}
+                onSubmit={handleGlobalSearch}
+                placeholder="Search products..."
+                variant="nav"
+                ariaLabel="Search all products"
+              />
+            </div>
 
             {/* Cart */}
             <ul className="navbar-nav align-items-lg-center">

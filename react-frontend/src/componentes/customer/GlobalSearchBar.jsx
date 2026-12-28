@@ -1,34 +1,35 @@
-import { Fragment } from "react";
-import { useEffect } from "react";
+function GlobalSearchBar({
+  value,
+  onChange,
+  onSubmit,
+  placeholder = "Search...",
+  variant = "nav",
+  ariaLabel = "Search",
+}) {
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    onSubmit?.();
+  };
 
-function GlobalSearchBar({search, setSearch, handleSearch }) {
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      handleSearch(1, search);
-    }, 500);
-
-    return () => clearTimeout(timer);
-  }, [search]);
   return (
-    <Fragment>
+    <form
+      onSubmit={handleSubmit}
+      className={`global-search-bar global-search-bar--${variant}`}
+      role="search"
+    >
+      <input
+        type="search"
+        className="form-control"
+        placeholder={placeholder}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        aria-label={ariaLabel}
+      />
 
-      <div className="form-group">
-        <label>Search</label>
-        <input
-          type="text"
-          value={search}
-          className="form-control"
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search products..."
-        />
-      </div>
-      {/* <div className="col-md-1">
-        <button className="btn btn-primary" onClick={handleSearch}>
-          Search
-        </button>
-      </div> */}
-    </Fragment>
-    
+      <button type="submit" className="global-search-bar__submit">
+        <span className="global-search-bar__submit-label">Search</span>
+      </button>
+    </form>
   );
 }
 

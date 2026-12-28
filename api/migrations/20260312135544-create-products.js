@@ -25,7 +25,8 @@ module.exports = {
         type: Sequelize.TEXT
       },
       price: {
-        type: Sequelize.STRING
+        type: Sequelize.DECIMAL(10, 2),
+        allowNull: false
       },
       quantity: {
           type: Sequelize.INTEGER
