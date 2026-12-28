@@ -80,7 +80,7 @@ module.exports = (sequelize, DataTypes) => {
     brand_id: DataTypes.INTEGER,
     slug: DataTypes.STRING,
     description: DataTypes.TEXT,
-    price: DataTypes.STRING,
+    price:{ type: DataTypes.DECIMAL(10, 2), allowNull: false },
     quantity: DataTypes.INTEGER,
     in_stock: DataTypes.BOOLEAN,
     active: DataTypes.BOOLEAN

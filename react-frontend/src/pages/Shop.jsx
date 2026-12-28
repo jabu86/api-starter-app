@@ -2,6 +2,7 @@ import { useState, useEffect, Fragment } from "react";
 import ProductCard from "../componentes/customer/ProductCard";
 import Filter from "../componentes/customer/Filter";
 import GlobalSearchBar from "../componentes/customer/GlobalSearchBar";
+import ShopSearch from "../componentes/customer/ShopSearchBar.jsx";
 import Cart from "../componentes/customer/Cart";
 import { Link, useSearchParams } from "react-router-dom";
 import CategoryList from "../componentes/customer/CategoryList.jsx";
@@ -46,7 +47,7 @@ function Shop() {
   });
 
   const getProducts = async (page = 1, selectedFilters = filters) => {
-    setIsLoading(true)
+    setIsLoading(true);
     try {
       const params = new URLSearchParams({
         page: page.toString(),
@@ -67,17 +68,15 @@ function Shop() {
       });
       // console.log("Response",res)
       const data = await res.json();
-      if(data.success){
-
+      if (data.success) {
         setProducts(Array.isArray(data.products) ? data.products : []);
         setPagination(data.pagination);
-      
       }
     } catch (err) {
       console.log(err);
-      setProducts([])
-    }finally{
-      setIsLoading(false)
+      setProducts([]);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -87,6 +86,13 @@ function Shop() {
       ...changes,
     };
     setFilters(nextFilters);
+
+    const params = Object.fromEntries(
+      Object.entries(nextFilters).filter(([key, value]) => value),
+    );
+
+    setSearchParams(params, { replace: true });
+
     getProducts(1, nextFilters);
   };
 
@@ -139,6 +145,10 @@ function Shop() {
   };
 
   const handleSearch = () => {
+    const params = Object.fromEntries(
+      Object.entries(filters).filter(([key, value]) => value),
+    );
+    setSearchParams(params, { replace: true });
     getProducts(1, filters);
   };
 
@@ -176,8 +186,7 @@ function Shop() {
   const selectedSubCategory = categories
     .find((category) => category.name === filters.category)
     ?.subCategory?.find(
-      (subCategory) =>
-        String(subCategory.id) === String(filters.subCategoryId),
+      (subCategory) => String(subCategory.id) === String(filters.subCategoryId),
     );
   const sortLabels = {
     highest: "Price: high to low",
@@ -207,8 +216,8 @@ function Shop() {
   return (
     <Fragment>
       <div className="row">
-        <div className="col-md-6">
-          <GlobalSearchBar
+        <div className="col-12 col-lg-8 shop-search-column">
+          <ShopSearch
             search={filters.search}
             setSearch={(value) =>
               setFilters((prev) => ({ ...prev, search: value }))
