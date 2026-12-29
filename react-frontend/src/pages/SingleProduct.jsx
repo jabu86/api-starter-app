@@ -307,10 +307,10 @@ function SingleProdcut() {
 
   return (
     <div className="row g-4 single-product-wrapper">
-      <nav aria-label="breadcrumb">
+      <nav className="customer-breadcrumb" aria-label="breadcrumb">
         <ol className="breadcrumb">
           <li className="breadcrumb-item">
-            <Link to="/shop">shop</Link>
+            <Link to="/shop">Shop</Link>
           </li>
           <li className="breadcrumb-item">
             <Link to={`/shop/${product.slug}`}>{product.slug}</Link>

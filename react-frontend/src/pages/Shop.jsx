@@ -216,50 +216,6 @@ function Shop() {
   return (
     <Fragment>
       <div className="row">
-        <div className="col-12 col-lg-8 shop-search-column">
-          <ShopSearch
-            search={filters.search}
-            setSearch={(value) =>
-              setFilters((prev) => ({ ...prev, search: value }))
-            }
-            handleSearch={handleSearch}
-          />
-        </div>
-      </div>
-      <hr />
-      <div className="row mb-2">
-        <div className="col-md-2">
-          Products{" "}
-          <span className="badge rounded-pill text-bg-dark ms-2">
-            {products.length}
-          </span>
-        </div>
-        <div className="col-md-10">
-          <nav className="shop-breadcrumb-bar" aria-label="breadcrumb">
-            <ol className="breadcrumb">
-              <li className="breadcrumb-item">
-                <Link to="/shop">shop</Link>
-              </li>
-              {activeBreadcrumbItems.map((item, index) => (
-                <li
-                  className={`breadcrumb-item ${
-                    index === activeBreadcrumbItems.length - 1 ? "active" : ""
-                  }`}
-                  aria-current={
-                    index === activeBreadcrumbItems.length - 1
-                      ? "page"
-                      : undefined
-                  }
-                  key={item.key}
-                >
-                  {item.label}
-                </li>
-              ))}
-            </ol>
-          </nav>
-        </div>
-      </div>
-      <div className="row">
         <div className="col-md-2">
           {/* shop side */}
           <CategoryList
@@ -292,23 +248,66 @@ function Shop() {
           cols={3}
           cardCols={7}
           headerAction={
-            <button
-              type="button"
-              className="shop-clear-filters"
-              onClick={resetFilters}
-              disabled={!hasActiveFilters}
-              aria-label="Clear all active shop filters"
-            >
-              <span className="shop-clear-filters-icon" aria-hidden="true">
-                <RotateCcw size={15} strokeWidth={2.25} />
-              </span>
-              <span>Clear filters</span>
-              {hasActiveFilters && (
-                <span className="shop-clear-filters-count">
-                  {activeFilterCount}
+            <>
+              <nav
+                className="customer-breadcrumb shop-breadcrumb-bar"
+                aria-label="breadcrumb"
+              >
+                <ol className="breadcrumb">
+                  <li className="breadcrumb-item">
+                    <Link to="/shop">Shop</Link>
+                  </li>
+                  {activeBreadcrumbItems.map((item, index) => (
+                    <li
+                      className={`breadcrumb-item ${
+                        index === activeBreadcrumbItems.length - 1
+                          ? "active"
+                          : ""
+                      }`}
+                      aria-current={
+                        index === activeBreadcrumbItems.length - 1
+                          ? "page"
+                          : undefined
+                      }
+                      key={item.key}
+                    >
+                      {item.label}
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+              <div className="shop-product-count">
+                Products{" "}
+                <span className="badge rounded-pill text-bg-dark ms-2">
+                  {products.length}
                 </span>
-              )}
-            </button>
+              </div>
+              <ShopSearch
+                search={filters.search}
+                setSearch={(value) =>
+                  setFilters((prev) => ({ ...prev, search: value }))
+                }
+                handleSearch={handleSearch}
+              />
+
+              <button
+                type="button"
+                className="shop-clear-filters"
+                onClick={resetFilters}
+                disabled={!hasActiveFilters}
+                aria-label="Clear all active shop filters"
+              >
+                <span className="shop-clear-filters-icon" aria-hidden="true">
+                  <RotateCcw size={15} strokeWidth={2.25} />
+                </span>
+                <span>Clear filters</span>
+                {hasActiveFilters && (
+                  <span className="shop-clear-filters-count">
+                    {activeFilterCount}
+                  </span>
+                )}
+              </button>
+            </>
           }
         />
 

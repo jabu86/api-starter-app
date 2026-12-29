@@ -1372,11 +1372,72 @@ $header-color: #b7c2e2;
     }
   }
 
+  .customer-breadcrumb {
+    width: 100%;
+    min-width: 0;
+    padding: 0.65rem 0.8rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.65rem;
+    background: #f8fafc;
+
+    .breadcrumb {
+      align-items: center;
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .breadcrumb-item {
+      min-width: 0;
+      color: #64748b;
+
+      + .breadcrumb-item {
+        padding-left: 0.55rem;
+
+        &::before {
+          color: #94a3b8;
+        }
+      }
+
+      a {
+        color: #3730a3;
+        font-weight: 600;
+        text-decoration: none;
+
+        &:hover {
+          color: #1e1b4b;
+          text-decoration: underline;
+        }
+      }
+
+      &.active {
+        color: #334155;
+        font-weight: 600;
+      }
+    }
+  }
+
   .product-grid-actions {
-    display: flex;
-    justify-content: flex-end;
+    display: grid;
+    grid-template-columns: auto minmax(15rem, 1fr) auto;
+    align-items: center;
     min-width: 0;
     margin-bottom: 0.75rem;
+    gap: 1rem;
+
+    .customer-breadcrumb {
+      grid-column: 1 / -1;
+    }
+
+    .global-search-bar--shop {
+      max-width: none;
+    }
+
+    .shop-product-count {
+      white-space: nowrap;
+      color: #475569;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
   }
 
   .shop-clear-filters {
@@ -1448,6 +1509,16 @@ $header-color: #b7c2e2;
   }
 
   @media (max-width: 575.98px) {
+    .customer-breadcrumb {
+      padding: 0.55rem 0.65rem;
+      border-radius: 0.55rem;
+
+      .breadcrumb {
+        row-gap: 0.25rem;
+        font-size: 0.82rem;
+      }
+    }
+
     .shop-clear-filters {
       min-height: 2.25rem;
       gap: 0.35rem;
@@ -1457,7 +1528,24 @@ $header-color: #b7c2e2;
     }
 
     .product-grid-actions {
+      grid-template-columns: minmax(0, 1fr);
       margin-bottom: 0.5rem;
+      gap: 0.65rem;
+
+      .customer-breadcrumb,
+      .global-search-bar--shop,
+      .shop-clear-filters {
+        grid-column: 1;
+        width: 100%;
+      }
+
+      .shop-product-count {
+        display: none;
+      }
+
+      .shop-clear-filters {
+        justify-content: center;
+      }
     }
   }
 
