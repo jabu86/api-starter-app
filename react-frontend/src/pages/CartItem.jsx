@@ -43,13 +43,13 @@ export const CartItem = () => {
 
   return (
     <div className="row gap-2">
-      <nav aria-label="breadcrumb">
+      <nav className="customer-breadcrumb" aria-label="breadcrumb">
         <ol className="breadcrumb">
           <li className="breadcrumb-item">
-            <Link to="/shop">shop</Link>
+            <Link to="/shop">Shop</Link>
           </li>
           <li className="breadcrumb-item">
-            <Link to={`/cart`}>cart</Link>
+            <Link to="/cart">Cart</Link>
           </li>
         </ol>
       </nav>
